@@ -9,8 +9,11 @@
 
 if ! glxinfo | grep "OpenGL version string"; then
   export LIBGL_ES=2
-  export LIBGL_GL=21
-  export LIBGL_FB=4
+  # gl4es reads its GL extensions through eglGetDisplay(EGL_DEFAULT_DISPLAY),
+  # which Mesa opens on card0. Where card0 is a render-only GPU (panfrost on
+  # h700) it needs the surfaceless platform; where card0 is the display
+  # (sun4i-drm on t527) surfaceless breaks gl4es.
+  [ "$(basename "$(readlink /sys/class/drm/card0/device/driver)")" = "panfrost" ] && export EGL_PLATFORM=surfaceless
 
   # If the dri device does not exist, then let's not use
   # the gbm backend.

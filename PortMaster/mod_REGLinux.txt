@@ -113,6 +113,9 @@ pm_platform_helper() {
     if [ "$XDG_SESSION_TYPE" = "drm" ] && pkill -x splash 2>/dev/null; then
         i=0
         while pgrep -x splash >/dev/null 2>&1 && [ "$i" -lt 20 ]; do
+            # SDL turns SIGTERM into a quit event that the splash only reads
+            # after its delay (up to 10 s): kill it after 0.5 s.
+            [ "$i" -eq 5 ] && pkill -KILL -x splash 2>/dev/null
             sleep 0.1
             i=$((i + 1))
         done
